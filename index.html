@@ -18,7 +18,7 @@
   --bg:#15181a; --bg-muted:#1c2023; --bg-elevated:#313436; --border:#525557; --border-strong:#cfd4d8;
   --text:#ffffff; --text-muted:#a8aeb4; --text-subtle:#9ea3a8; --primary:#8ac53f; --on-primary:#14290a; --error:#e74c3c;
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s6:24px; --s8:32px; --s12:48px; --s16:64px; --s24:96px;
-  --margin:16px; --col:1048px;
+  --margin:16px; --col:1440px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;overflow-anchor:none}
@@ -40,7 +40,7 @@ button{font:inherit;color:inherit}
 .w760{max-width:760px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
-.app-header{display:flex;justify-content:space-between;align-items:center;padding:var(--s6) var(--margin);border-bottom:1px solid var(--border)}
+.app-header{display:flex;justify-content:space-between;align-items:center;padding:var(--s6) max(var(--margin),calc((100% - var(--col)) / 2));border-bottom:1px solid var(--border)}
 .app-header img{height:40px;display:block}
 .body{display:flex;justify-content:center;padding:var(--s16) var(--margin) var(--s24)}
 .col{width:100%;max-width:var(--col);display:flex;flex-direction:column;gap:var(--s8)}
@@ -60,10 +60,8 @@ button{font:inherit;color:inherit}
 
 /* intro */
 .h1{font:400 40px/1.1 Inter,sans-serif;letter-spacing:-2.94px;margin:0}
-@media (min-width:1200px) and (max-width:1440px){.h1{font-size:48px;letter-spacing:-1.68px}}
-@media (min-width:1920px){.h1{font-size:56px;letter-spacing:-1.96px}}
-@media (min-width:2560px){.h1{font-size:84px;letter-spacing:-2.94px}}
-.hero{width:100%;display:flex;justify-content:space-between;align-items:center}
+@media (min-width:1200px){.h1{font-size:64px;letter-spacing:-2.24px}}
+.hero{width:100%;max-width:var(--col);display:flex;justify-content:space-between;align-items:center}
 .hero-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--s6)}
 .hero-media{flex:none;width:min(624px,42%);padding:0 var(--s12)}
 .hero-media img{display:block;width:100%;height:auto;aspect-ratio:1200/820}
@@ -209,7 +207,7 @@ const FIELDS = [
   ['phone','Telephone (optional)','tel','tel']
 ];
 const EMPTY_FORM = { firstName:'', lastName:'', email:'', company:'', phone:'', notes:'', marketingConsent:false };
-let S = { stage:'intro', step:'objective', answers:{}, extras:{}, error:'', reviewOpen:false, editing:null, draft:[], pending:{}, showForm:false, form:{...EMPTY_FORM}, formErrors:{}, submitted:'' };
+let S = { stage:'intro', step:'objective', answers:{}, extras:{}, reviewOpen:false, editing:null, draft:[], pending:{}, showForm:false, form:{...EMPTY_FORM}, formErrors:{}, submitted:'' };
 const set = (patch, focus) => { S = { ...S, ...patch }; render(); if (focus) { const el = document.querySelector(focus); if (el) el.focus(); } };
 const announce = t => { document.getElementById('live').textContent = t; };
 const header = () => `<header class="app-header"><img src="${LOGO}" alt="Hyve Managed Hosting"><span class="ps muted">${esc(C.title)}</span></header>`;
@@ -290,7 +288,7 @@ function reviewHtml() {
       return `<li><button type="button" class="dd-item${sel ? ' selected' : ''}" role="option" aria-selected="${sel}" data-act="pick-edit" data-o="${o.id}"${o === first ? ' id="dd-focus"' : ''}><span class="ctrl ${q.type === 'single' ? 'radio' : 'check'}" aria-hidden="true"></span><span>${esc(o.label)}</span>${saved ? '<span class="tag">Currently selected</span>' : ''}</button></li>`;
     }).join('')}</ul>` : '';
     return `<div class="answer${open ? ' open' : ''}" data-q="${id}"><div class="a-head" data-act="edit" data-q="${id}"><p class="q ps muted"><span class="dot" aria-hidden="true"></span>${esc(q.shortLabel)}</p>
-      <div class="a-line"><p class="p">${esc(value)}</p><button type="button" class="icon-btn" data-act="edit" data-q="${id}" aria-label="Edit ${esc(q.shortLabel)}" aria-expanded="${open}">${ICON.pencil}</button></div></div>${menu}</div>`;
+      <div class="a-line"><p class="p${value ? '' : ' muted'}">${esc(value || 'Skipped')}</p><button type="button" class="icon-btn" data-act="edit" data-q="${id}" aria-label="Edit ${esc(q.shortLabel)}" aria-expanded="${open}">${ICON.pencil}</button></div></div>${menu}</div>`;
   }).join('');
   return `<section class="review">
     <button type="button" class="review-summary" data-act="toggle-review" aria-expanded="${S.reviewOpen}"><span class="h6">Review your answers</span>${ICON.down}</button>
@@ -361,13 +359,10 @@ function render() {
 const focusStill = sel => document.querySelector(sel)?.focus({ preventScroll: true });
 
 function next() {
-  const q = HF.QUESTION_MAP[S.step];
-  if (!HF.canContinue(S.answers, S.step)) { set({ error: q.type === 'single' ? 'Select one option to continue.' : 'Select at least one option to continue.' }); return; }
   const steps = HF.visibleSteps(S.answers);
   const i = steps.indexOf(S.step);
   if (i < steps.length - 1) { goTo(steps[i + 1]); return; }
-  if (!HF.isComplete(S.answers)) { goTo(HF.CORE_ORDER.find(id => !S.answers[id])); return; }
-  set({ stage: 'loading', error: '' }); announce('Preparing your results.');
+  set({ stage: 'loading' }); announce('Preparing your results.');
   setTimeout(() => { set({ stage: 'results', reviewOpen: false, editing: null }, '#focus'); window.scrollTo(0, 0); }, 700);
 }
 HF.QUESTION_MAP.fu_provider.extraField.showForOptions = ['other'];
@@ -388,12 +383,12 @@ function slide(dir, apply) {
   setTimeout(() => ghost.remove(), 600);
 }
 function goTo(step, dir = 'fwd') {
-  slide(dir, () => set({ step, error: '' }, '#focus'));
+  slide(dir, () => set({ step }, '#focus'));
   window.scrollTo(0, 0); announce(HF.progress(S.answers, step).label);
 }
 function back() {
   const steps = HF.visibleSteps(S.answers); const i = steps.indexOf(S.step);
-  if (i <= 0) set({ stage: 'intro', error: '' }, '#focus'); else goTo(steps[i - 1], 'back');
+  if (i <= 0) set({ stage: 'intro' }, '#focus'); else goTo(steps[i - 1], 'back');
 }
 let advancing = null;
 function autoNext() { clearTimeout(advancing); advancing = setTimeout(() => { advancing = null; if (S.stage === 'questions') next(); }, 280); }
@@ -437,7 +432,7 @@ document.addEventListener('click', e => {
   if (S.editing && !e.target.closest('.answer.open')) closeEdit();
   if (!t) return;
   const a = t.dataset.act;
-  if (a === 'start') { S.answers = {}; S.extras = {}; set({ stage: 'questions', step: 'objective', error: '' }, '#focus'); }
+  if (a === 'start') { S.answers = {}; S.extras = {}; set({ stage: 'questions', step: 'objective' }, '#focus'); }
   if (a === 'resume') set({ stage: 'questions' }, '#focus');
   if (a === 'back') back();
   if (a === 'toggle-review') setReview({ reviewOpen: !S.reviewOpen, editing: null });
@@ -452,17 +447,27 @@ document.addEventListener('click', e => {
   if (a === 'restart') { S.answers = {}; S.extras = {}; set({ stage: 'intro', step: 'objective', showForm: false, form: { ...EMPTY_FORM }, formErrors: {}, submitted: '', reviewOpen: false, editing: null, pending: {} }, '#focus'); window.scrollTo(0, 0); announce('Assessment restarted.'); }
 });
 
+function pick(optId) {
+  const q = HF.QUESTION_MAP[S.step];
+  const unselect = (S.answers[q.id] || []).includes(optId);
+  const n = unselect && q.type === 'single'
+    ? HF.pruneAnswers(Object.fromEntries(Object.entries(S.answers).filter(([k]) => k !== q.id)), S.extras)
+    : HF.selectOption(S.answers, S.extras, S.step, optId);
+  const extras = { ...n.extras };
+  const f = q.extraField;
+  if (f && !(n.answers[q.id] || []).some(id => revealsField(q, id))) delete extras[f.key];
+  clearTimeout(advancing);
+  set({ answers: n.answers, extras }, !unselect && revealsField(q, optId) ? '#extra' : `input[data-pick="${optId}"]`);
+  if (!unselect && autoAdvances(q, optId)) autoNext();
+}
+
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.matches('input[type="radio"][data-pick]') && (S.answers[S.step] || []).includes(t.dataset.pick)) pick(t.dataset.pick);
+});
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.dataset.pick) {
-    const q = HF.QUESTION_MAP[S.step];
-    const n = HF.selectOption(S.answers, S.extras, S.step, t.dataset.pick);
-    const extras = { ...n.extras };
-    const f = q.extraField;
-    if (f && !(n.answers[q.id] || []).some(id => revealsField(q, id))) delete extras[f.key];
-    set({ answers: n.answers, extras, error: '' }, revealsField(q, t.dataset.pick) ? '#extra' : null);
-    if (autoAdvances(q, t.dataset.pick)) autoNext();
-  }
+  if (t.dataset.pick) pick(t.dataset.pick);
   if (t.dataset.extra) S.extras = { ...S.extras, [t.dataset.extra]: t.value };
   if (t.dataset.consent !== undefined) S.form = { ...S.form, marketingConsent: t.checked };
 });
