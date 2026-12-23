@@ -60,15 +60,16 @@ button{font:inherit;color:inherit}
 
 /* intro */
 .h1{font:400 64px/1.1 Inter,sans-serif;letter-spacing:-.035em;margin:0}
+.body.intro-body{padding-left:var(--margin);padding-right:var(--margin)}
 .hero{width:100%;max-width:1440px;display:flex;justify-content:space-between;align-items:center}
 .hero-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--s6)}
-.hero-media{flex:none;width:624px;padding:0 var(--s12)}
+.hero-media{flex:none;width:min(624px,42%);padding:0 var(--s12)}
 .hero-media img{display:block;width:100%;height:auto;aspect-ratio:1200/820}
 .steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s6)}
 .steps li{border-top:1px solid var(--border);padding:var(--s4) 0;display:flex;flex-direction:column;gap:var(--s2)}
 .steps .h4{color:var(--primary)}
 .hero-copy .actions{padding-top:var(--s2)}
-@media (max-width:1240px){.hero{flex-direction:column;align-items:stretch;gap:var(--s12)}.hero-media{width:100%;max-width:624px;padding:0;align-self:center}}
+@media (max-width:1300px){.hero{flex-direction:column;align-items:stretch;gap:var(--s12)}.hero-media{width:100%;max-width:624px;padding:0;align-self:center}}
 
 /* progress */
 .progress-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--s3)}
@@ -221,7 +222,7 @@ function tile(q, o, selected, type, name) {
 
 function intro() {
   const resume = Object.keys(S.answers).length > 0;
-  return `${header()}<main class="body"><div class="hero">
+  return `${header()}<main class="body intro-body"><div class="hero">
     <div class="hero-copy">
       <p class="eyebrow">${esc(C.title)}</p>
       <h1 class="h1" tabindex="-1" id="focus">${esc(C.heading)}</h1>
