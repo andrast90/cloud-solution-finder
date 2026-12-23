@@ -18,7 +18,7 @@
   --bg:#15181a; --bg-muted:#1c2023; --bg-elevated:#313436; --border:#525557; --border-strong:#cfd4d8;
   --text:#ffffff; --text-muted:#a8aeb4; --text-subtle:#9ea3a8; --primary:#8ac53f; --on-primary:#14290a; --error:#e74c3c;
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s6:24px; --s8:32px; --s12:48px; --s16:64px; --s24:96px;
-  --margin:240px; --col:1048px;
+  --margin:16px; --col:1048px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;overflow-anchor:none}
@@ -42,7 +42,7 @@ button{font:inherit;color:inherit}
 
 .app-header{display:flex;justify-content:space-between;align-items:center;padding:var(--s6) var(--margin);border-bottom:1px solid var(--border)}
 .app-header img{height:40px;display:block}
-.body{display:flex;justify-content:center;padding:var(--s16) var(--s4) var(--s24)}
+.body{display:flex;justify-content:center;padding:var(--s16) var(--margin) var(--s24)}
 .col{width:100%;max-width:var(--col);display:flex;flex-direction:column;gap:var(--s8)}
 .results .col{gap:var(--s6)}
 .results.body{padding-top:var(--s12);padding-bottom:var(--s16)}
@@ -59,9 +59,11 @@ button{font:inherit;color:inherit}
 .actions.split{justify-content:space-between;border-top:1px solid var(--border);padding-top:var(--s8)}
 
 /* intro */
-.h1{font:400 64px/1.1 Inter,sans-serif;letter-spacing:-.035em;margin:0}
-.body.intro-body{padding-left:var(--margin);padding-right:var(--margin)}
-.hero{width:100%;max-width:1440px;display:flex;justify-content:space-between;align-items:center}
+.h1{font:400 40px/1.1 Inter,sans-serif;letter-spacing:-2.94px;margin:0}
+@media (min-width:1200px) and (max-width:1440px){.h1{font-size:48px;letter-spacing:-1.68px}}
+@media (min-width:1920px){.h1{font-size:56px;letter-spacing:-1.96px}}
+@media (min-width:2560px){.h1{font-size:84px;letter-spacing:-2.94px}}
+.hero{width:100%;display:flex;justify-content:space-between;align-items:center}
 .hero-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--s6)}
 .hero-media{flex:none;width:min(624px,42%);padding:0 var(--s12)}
 .hero-media img{display:block;width:100%;height:auto;aspect-ratio:1200/820}
@@ -69,7 +71,7 @@ button{font:inherit;color:inherit}
 .steps li{border-top:1px solid var(--border);padding:var(--s4) 0;display:flex;flex-direction:column;gap:var(--s2)}
 .steps .h4{color:var(--primary)}
 .hero-copy .actions{padding-top:var(--s2)}
-@media (max-width:1300px){.hero{flex-direction:column;align-items:stretch;gap:var(--s12)}.hero-media{width:100%;max-width:624px;padding:0;align-self:center}}
+@media (max-width:1199px){.hero{flex-direction:column;align-items:stretch;gap:var(--s12)}.hero-media{width:100%;max-width:624px;padding:0;align-self:center}}
 
 /* progress */
 .progress-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--s3)}
@@ -166,10 +168,12 @@ a.link-card:hover{background:rgba(163,163,163,.4)} a.link-card:hover .lt{text-de
 .notice{border-left:4px solid var(--primary);background:rgba(0,0,0,.3);padding:var(--s4)}
 pre.summary{white-space:pre-wrap;font:12px/1.5 ui-monospace,monospace;color:var(--text-muted);background:rgba(0,0,0,.3);padding:var(--s4);margin:0;max-height:320px;overflow:auto}
 
-@media (max-width:1100px){:root{--margin:32px}}
+@media (min-width:768px){:root{--margin:32px}}
+@media (min-width:1024px) and (max-width:1199px){:root{--margin:64px}}
+@media (min-width:1200px){:root{--margin:96px}}
+@media (min-width:2560px){:root{--margin:400px}}
 @media (max-width:760px){
-  :root{--margin:16px}
-  .h1{font-size:40px}.h2{font-size:36px}.h3{font-size:28px}
+  .h2{font-size:36px}.h3{font-size:28px}
   .steps{grid-template-columns:1fr;gap:0}
   .tiles,.two,.fields{grid-template-columns:1fr}
   .links{grid-template-columns:1fr}.link-card,.link-card.w3,.link-card.w6{grid-column:auto}
@@ -222,7 +226,7 @@ function tile(q, o, selected, type, name) {
 
 function intro() {
   const resume = Object.keys(S.answers).length > 0;
-  return `${header()}<main class="body intro-body"><div class="hero">
+  return `${header()}<main class="body"><div class="hero">
     <div class="hero-copy">
       <p class="eyebrow">${esc(C.title)}</p>
       <h1 class="h1" tabindex="-1" id="focus">${esc(C.heading)}</h1>
@@ -241,7 +245,6 @@ function question() {
   const type = q.type === 'single' ? 'radio' : 'checkbox';
   const f = q.extraField;
   const fieldVisible = !!f && sel.length > 0 && (!f.showForOptions || sel.some(x => f.showForOptions.includes(x)));
-  const skippable = !!q.optional && sel.length === 0;
   let extra = '';
   if (fieldVisible && f.kind === 'text') extra = `<div class="field"><label class="label" for="extra">${esc(f.label)}</label><input id="extra" data-extra="${f.key}" value="${esc(S.extras[f.key] || '')}"></div>`;
   if (fieldVisible && f.kind === 'select') extra = `<div class="field"><label class="label" for="extra">${esc(f.label)}</label><select id="extra" data-extra="${f.key}"><option value="">Select</option>${f.choices.map(c => `<option ${S.extras[f.key] === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>`;
@@ -257,9 +260,8 @@ function question() {
       </legend>
       <div class="tiles">${q.options.map(o => tile(q, o, sel.includes(o.id), type, q.id)).join('')}</div>
       ${extra}
-      ${S.error ? `<p class="ps error" role="alert">${esc(S.error)}</p>` : ''}
     </fieldset></div>
-    <div class="actions split">${btn('btn-outline', 'Back', 'back', 'left', true)}<button type="submit" class="btn btn-primary">${skippable ? 'Skip' : 'Continue'}${ICON.right}</button></div>
+    <div class="actions split">${btn('btn-outline', 'Back', 'back', 'left', true)}<button type="submit" class="btn btn-primary">${sel.length ? 'Continue' : 'Skip question'}${ICON.right}</button></div>
   </form></main>`;
 }
 
